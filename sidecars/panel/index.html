@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lite Enhancer</title>
+  <script src="/preload.js"></script>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #2563eb;
+      --danger: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141416;
+        --card: #1c1c20;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #2e2e34;
+        --accent: #60a5fa;
+        --danger: #f87171;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font: 13px/1.5 system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .preview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background-color: var(--bg);
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 8px 0 10px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .preview.dragover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    button, select, input[type="text"] {
+      font: inherit;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 10px;
+    }
+    button { cursor: pointer; white-space: nowrap; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: var(--danger); }
+    input[type="text"] { flex: 1; min-width: 0; }
+    .slider-group { margin-bottom: 10px; }
+    .slider-group:last-child { margin-bottom: 0; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .slider-label span:last-child {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .toggle input { accent-color: var(--accent); }
+    .status {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      min-height: 16px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Lite Enhancer</h1>
+
+  <div class="card">
+    <div class="section-head">
+      <span>对话底部参数行</span>
+      <label class="toggle">
+        <input id="turnSummaryEnabled" type="checkbox" checked />
+        <span>启用</span>
+      </label>
+    </div>
+    <div class="hint">
+      在每条回复底部显示：<code>本轮汇总 · 模型 · In · Out · 缓存%</code><br />
+      悬停看完整明细，多步调用时点击可切换「本轮汇总 / 本次请求」。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <span>自定义背景画面</span>
+      <label class="toggle">
+        <input id="bgEnabled" type="checkbox" />
+        <span>启用</span>
+      </label>
+    </div>
+
+    <div id="preview" class="preview">点击选择或拖入图片</div>
+    <input id="fileInput" type="file" accept="image/*" class="hidden" />
+    <div class="row">
+      <button id="pickBtn" class="primary" type="button">选择图片</button>
+      <button id="clearBtn" class="danger" type="button">清除</button>
+    </div>
+    <div class="row">
+      <input id="pathInput" type="text" placeholder="或粘贴本地路径，例如 ~/Pictures/bg.jpg" />
+      <button id="applyPathBtn" type="button">加载</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="card">
+    <div class="slider-group">
+      <div class="slider-label"><span>背景浓淡（越小文字越清晰）</span><span id="opacityVal">35%</span></div>
+      <input id="opacity" type="range" min="0" max="100" step="1" value="35" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>界面卡片/侧栏不透明度</span><span id="surfaceVal">72%</span></div>
+      <input id="surfaceOpacity" type="range" min="15" max="100" step="1" value="72" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>背景模糊度</span><span id="blurVal">0px</span></div>
+      <input id="blur" type="range" min="0" max="24" step="1" value="0" />
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <label class="field">
+        <span>显示范围</span>
+        <select id="scope">
+          <option value="all">全局（含侧栏）</option>
+          <option value="chat">仅对话主区</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>缩放模式</span>
+        <select id="fit">
+          <option value="cover">铺满裁剪</option>
+          <option value="contain">完整显示</option>
+          <option value="auto">原始尺寸</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>对齐位置</span>
+        <select id="position">
+          <option value="center">居中</option>
+          <option value="top">顶部</option>
+          <option value="bottom">底部</option>
+          <option value="left">左侧</option>
+          <option value="right">右侧</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>快捷操作</span>
+        <button id="resetBtn" type="button">重置参数</button>
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const apiFetch = (url, opts) =>
+      window.sidecar && typeof window.sidecar.fetch === 'function'
+        ? window.sidecar.fetch(url, opts)
+        : fetch(url, opts);
+
+    const $ = (id) => document.getElementById(id);
+    const preview = $('preview');
+    const statusEl = $('status');
+    let saveTimer = null;
+
+    function setStatus(msg, isErr) {
+      statusEl.textContent = msg || '';
+      statusEl.style.color = isErr ? 'var(--danger)' : 'var(--muted)';
+    }
+
+    function applyState(data) {
+      const c = data.config;
+      $('turnSummaryEnabled').checked = Boolean(c.turnSummaryEnabled);
+      $('bgEnabled').checked = Boolean(c.bgEnabled);
+      $('opacity').value = Math.round(c.opacity * 100);
+      $('opacityVal').textContent = Math.round(c.opacity * 100) + '%';
+      $('surfaceOpacity').value = Math.round(c.surfaceOpacity * 100);
+      $('surfaceVal').textContent = Math.round(c.surfaceOpacity * 100) + '%';
+      $('blur').value = c.blur;
+      $('blurVal').textContent = c.blur + 'px';
+      $('scope').value = c.scope;
+      $('fit').value = c.fit;
+      $('position').value = c.position;
+
+      if (data.hasImage && data.previewUrl) {
+        preview.style.backgroundImage = `url("${data.previewUrl}")`;
+        preview.style.backgroundSize = c.fit;
+        preview.style.backgroundPosition = c.position;
+        preview.textContent = '';
+      } else {
+        preview.style.backgroundImage = 'none';
+        preview.textContent = '点击选择或拖入图片';
+      }
+
+      if (!data.cdpPort) {
+        setStatus('未检测到 Antigravity 调试端口，配置已保存，带端口启动后自动生效。', true);
+      } else if (!data.hasImage) {
+        setStatus(`已连接端口 ${data.cdpPort} · 选择一张图片即可启用背景。`);
+      } else {
+        setStatus(`已实时生效 · 端口 ${data.cdpPort}`);
+      }
+    }
+
+    async function load() {
+      const res = await apiFetch('/api/config');
+      if (!res.ok) return setStatus('读取配置失败', true);
+      applyState(await res.json());
+    }
+
+    function collectPatch() {
+      return {
+        turnSummaryEnabled: $('turnSummaryEnabled').checked,
+        bgEnabled: $('bgEnabled').checked,
+        opacity: Number($('opacity').value) / 100,
+        surfaceOpacity: Number($('surfaceOpacity').value) / 100,
+        blur: Number($('blur').value),
+        scope: $('scope').value,
+        fit: $('fit').value,
+        position: $('position').value,
+      };
+    }
+
+    function scheduleSave() {
+      $('opacityVal').textContent = $('opacity').value + '%';
+      $('surfaceVal').textContent = $('surfaceOpacity').value + '%';
+      $('blurVal').textContent = $('blur').value + 'px';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const res = await apiFetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(collectPatch()),
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus(data.error || '保存失败', true);
+        applyState(data);
+      }, 60);
+    }
+
+    async function uploadFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) return setStatus('请选择图片文件', true);
+      setStatus('正在上传并应用...');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await apiFetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, dataUrl: reader.result }),
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus(data.error || '上传失败', true);
+        applyState(data);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('pickBtn').onclick = () => $('fileInput').click();
+    preview.onclick = () => $('fileInput').click();
+    $('fileInput').onchange = (e) => uploadFile(e.target.files[0]);
+
+    preview.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      preview.classList.add('dragover');
+    });
+    preview.addEventListener('dragleave', () => preview.classList.remove('dragover'));
+    preview.addEventListener('drop', (e) => {
+      e.preventDefault();
+      preview.classList.remove('dragover');
+      uploadFile(e.dataTransfer.files[0]);
+    });
+
+    $('applyPathBtn').onclick = async () => {
+      const filePath = $('pathInput').value.trim();
+      if (!filePath) return setStatus('请先输入图片路径', true);
+      setStatus('正在加载本地图片...');
+      const res = await apiFetch('/api/set-path', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filePath }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setStatus(data.error || '加载失败', true);
+      applyState(data);
+    };
+
+    $('clearBtn').onclick = async () => {
+      const res = await apiFetch('/api/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      if (!res.ok) return setStatus(data.error || '清除失败', true);
+      applyState(data);
+    };
+
+    $('resetBtn').onclick = async () => {
+      const res = await apiFetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ opacity: 0.35, surfaceOpacity: 0.72, blur: 0, scope: 'all', fit: 'cover', position: 'center' }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setStatus(data.error || '重置失败', true);
+      applyState(data);
+    };
+
+    ['turnSummaryEnabled', 'bgEnabled', 'opacity', 'surfaceOpacity', 'blur', 'scope', 'fit', 'position'].forEach((id) => {
+      $(id).addEventListener('input', scheduleSave);
+      $(id).addEventListener('change', scheduleSave);
+    });
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "lite-enhancer",
+  "displayName": "Lite Enhancer",
+  "version": "1.0.0",
+  "description": "Lightweight Antigravity plugin: inline per-turn summary line (model, In/Out tokens, cache hit rate) + custom background image with adjustable opacity, blur, and frosted surfaces.",
+  "logo": "assets/logo.svg"
+}
