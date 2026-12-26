@@ -45,6 +45,24 @@ chmod +x install.sh uninstall.sh
 
 ---
 
+## macOS 可选：点原版图标启动自动带调试端口（免改 `app.asar`）
+
+macOS 上直接点击 Dock / Finder 图标冷启动 Antigravity 时，系统默认**不会**附带 `--remote-debugging-port=0`，会导致插件无法生成 `DevToolsActivePort` 并注入画面。
+
+可以安装仓库附带的轻量 `LaunchAgent` 守护脚本（不修改 `/Applications/Antigravity.app` 或 `app.asar`，带防循环冷却与优雅退出保护；检测到裸启动时自动补参重开一次）：
+
+```bash
+chmod +x scripts/*.sh
+# 安装并立即生效（会优雅重启一次当前的裸启动窗口）
+./scripts/install-macos-cdp-guard.sh
+
+# 若不想打断当前窗口，可加上 --skip-current（下次重启 Antigravity 生效）
+./scripts/install-macos-cdp-guard.sh --skip-current
+
+# 卸载守护脚本
+./scripts/uninstall-macos-cdp-guard.sh
+```
+
 ## 调试与命令行测试
 
 ```bash
