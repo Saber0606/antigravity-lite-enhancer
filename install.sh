@@ -2,13 +2,47 @@
 set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET_DIR="$HOME/.gemini/config/plugins/lite-enhancer"
+PLUGINS_DIR="$HOME/.gemini/config/plugins"
+MODE="${1:-all}"
 
-mkdir -p "$HOME/.gemini/config/plugins"
-rm -rf "$TARGET_DIR"
-mkdir -p "$TARGET_DIR"
+mkdir -p "$PLUGINS_DIR"
 
-cp -R "$SRC_DIR/plugin.json" "$SRC_DIR/assets" "$SRC_DIR/sidecars" "$TARGET_DIR/"
+install_plugin() {
+  local target="$PLUGINS_DIR/lite-enhancer"
+  rm -rf "$target"
+  mkdir -p "$target"
+  cp -R "$SRC_DIR/plugin.json" "$SRC_DIR/assets" "$SRC_DIR/sidecars" "$target/"
+  echo "Installed Lite Enhancer -> $target"
+}
 
-echo "Installed Lite Enhancer to: $TARGET_DIR"
-echo "Open Antigravity -> Customizations -> Installed and enable 'Lite Enhancer' (if not auto-enabled)."
+install_themes() {
+  for theme_dir in tama-sakura-theme cozy-kitten-night; do
+    if [ -d "$SRC_DIR/bundled-themes/$theme_dir" ]; then
+      rm -rf "$PLUGINS_DIR/$theme_dir"
+      cp -R "$SRC_DIR/bundled-themes/$theme_dir" "$PLUGINS_DIR/$theme_dir"
+      echo "Installed Theme -> $PLUGINS_DIR/$theme_dir"
+    fi
+  done
+}
+
+case "$MODE" in
+  all)
+    install_plugin
+    install_themes
+    ;;
+  --themes-only)
+    install_themes
+    ;;
+  --plugin-only)
+    install_plugin
+    ;;
+  *)
+    echo "Usage: ./install.sh [--themes-only | --plugin-only]"
+    exit 1
+    ;;
+esac
+
+echo ""
+echo "Done! In Antigravity:"
+echo "  - Themes: Settings -> Appearance -> Preset (Tama Sakura / Cozy Kitten)"
+echo "  - Plugin: Customizations / Plugins -> Installed -> Lite Enhancer"

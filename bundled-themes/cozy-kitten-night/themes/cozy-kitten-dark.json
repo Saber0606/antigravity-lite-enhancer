@@ -1,0 +1,62 @@
+{
+  "id": "cozy-kitten-dark",
+  "label": "Cozy Kitten",
+  "mode": "dark",
+  "seeds": {
+    "background": "#151218",
+    "foreground": "#F7F0E8",
+    "primary": "#E7B77D",
+    "primaryForeground": "#1C140C",
+    "codeForeground": "#F6DFC0",
+    "sidebar": "#19151CD8",
+    "card": "#1F1B24C2",
+    "homeGlow": "#F2C48240",
+    "border": "#F5E6D81A",
+    "cardBorder": "#EDD6BE24",
+    "link": "#9AC2EA",
+    "success": "#96CFA3",
+    "warning": "#F2C872",
+    "error": "#EE8F88",
+    "sidebarStrong": "#141117",
+    "cardStrong": "#25202AE8",
+    "borderStrong": "#F5E6D82E",
+    "cardBorderStrong": "#EDD6BE3D"
+  },
+  "syntax": {
+    "comment": "#AEA2A8",
+    "punctuation": "#C4B9BA",
+    "property": "#F1C694",
+    "deleted": "#EE8F88",
+    "inserted": "#96CFA3",
+    "tag": "#ECA8AE",
+    "constant": "#D2B2E2",
+    "number": "#F2C872",
+    "string": "#A8D4B0",
+    "attrName": "#F0CA84",
+    "builtin": "#9AC2EA",
+    "operator": "#CEC0BA",
+    "variable": "#F7F0E8",
+    "attrValue": "#A8D4B0",
+    "keyword": "#E2ACC8",
+    "function": "#9CC6EE",
+    "className": "#F4D08A",
+    "regex": "#E9AC8A"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/cozy-kitten.jpg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/cozy-kitten.jpg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/kitten-column-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    }
+  }
+}

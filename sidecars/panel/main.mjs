@@ -59,6 +59,7 @@ const DEFAULT_CONFIG = {
 
   // Feature 2: Custom background
   bgEnabled: false,
+  sakuraGlassEnabled: true, // Optional frosted-glass UI chrome when Tama Sakura theme is active
   imageFile: '', // filename stored inside CONFIG_DIR
   opacity: 0.35, // 0..1 wallpaper strength (auto-linked readability veil = 1 - opacity)
   surfaceOpacity: 0.72, // 0.15..1 frosted card / sidebar opacity
@@ -95,6 +96,7 @@ function sanitizeConfig(raw) {
   return {
     turnSummaryEnabled: src.turnSummaryEnabled !== false,
     bgEnabled: Boolean(src.bgEnabled ?? src.enabled ?? false),
+    sakuraGlassEnabled: src.sakuraGlassEnabled !== false,
     imageFile,
     opacity: clamp(src.opacity, 0, 1, DEFAULT_CONFIG.opacity),
     surfaceOpacity: clamp(src.surfaceOpacity, 0.15, 1, DEFAULT_CONFIG.surfaceOpacity),
@@ -428,6 +430,7 @@ function buildInjectExpr(turnData) {
       conversations: turnData.conversations,
       latestId: turnData.latestId,
     },
+    sakuraGlass: Boolean(config.sakuraGlassEnabled),
     bg: {
       active: bgActive,
       imageUrl,
@@ -572,6 +575,482 @@ function buildInjectExpr(turnData) {
       removeTurnSummary();
     }
 
+    // =================== 3. Tama Sakura / Cozy Kitten Glass Chrome ===================
+    // Runs only when Tama Sakura (light) or Cozy Kitten (dark) is active and sakuraGlass is enabled.
+    const SG_STYLE_ID = 'agy-sakura-glass-style';
+    const SG_BACKDROP_ID = 'agy-sg-backdrop';
+    const SG_VEIL_ID = 'agy-sg-veil';
+
+    function removeSakuraGlass() {
+      document.getElementById(SG_STYLE_ID)?.remove();
+      document.getElementById(SG_BACKDROP_ID)?.remove();
+      document.getElementById(SG_VEIL_ID)?.remove();
+      document.querySelectorAll('[data-sg-sidebar], [data-sg-fade], [data-sg-native-wp], [data-sg-pane]').forEach((el) => {
+        el.removeAttribute('data-sg-sidebar');
+        el.removeAttribute('data-sg-fade');
+        el.removeAttribute('data-sg-native-wp');
+        el.removeAttribute('data-sg-pane');
+      });
+    }
+
+    function detectGlassTheme() {
+      const cs = getComputedStyle(document.body);
+      const prim = (cs.getPropertyValue('--primary') || '').trim().toLowerCase();
+      const bg = (cs.getPropertyValue('--background') || '').trim().toLowerCase();
+      if (prim === '#b8561a' || prim === '#b85a1c' || bg === '#faf6f4') {
+        return 'sakura-light';
+      }
+      if (prim === '#e7b77d' || bg === '#16141a' || bg === '#151218') {
+        return 'kitten-dark';
+      }
+      return null;
+    }
+
+    function markSakuraStructure() {
+      const allSidebars = [...document.querySelectorAll('.bg-sidebar')];
+      for (const sb of allSidebars) {
+        const isNested = allSidebars.some((other) => other !== sb && other.contains(sb));
+        sb.setAttribute('data-sg-sidebar', isNested ? 'inner' : 'root');
+      }
+      for (const el of document.querySelectorAll('div.pointer-events-none')) {
+        if (el.id === 'agy-lite-bg-layer' || el.id === 'agy-lite-bg-veil' || el.id === SG_BACKDROP_ID || el.id === SG_VEIL_ID) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 150 || r.height > 100) continue;
+        if ((getComputedStyle(el).backgroundImage || '').includes('linear-gradient')) {
+          el.setAttribute('data-sg-fade', '1');
+        }
+      }
+      // Make main/aux wrappers transparent so full-window backdrop shows continuously behind sidebar + chat.
+      const conv = document.querySelector('[data-testid="conversation-view"]');
+      if (conv) {
+        let cur = conv.parentElement;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+          const cs = getComputedStyle(cur);
+          if (
+            cur.classList.contains('browser-hole-opaque') ||
+            (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')
+          ) {
+            cur.setAttribute('data-sg-pane', 'main');
+          }
+          cur = cur.parentElement;
+        }
+      }
+      document.querySelectorAll('.browser-hole-opaque, .browser-hole-opaque > div, .flex-grow.basis-0.overflow-hidden').forEach((el) => {
+        el.setAttribute('data-sg-pane', 'main');
+      });
+
+      // Reuse Antigravity's native theme wallpaper blob for seamless full-window continuity.
+      const nativeImgs = [...document.querySelectorAll('img')].filter((img) => {
+        const src = img.getAttribute('src') || '';
+        const r = img.getBoundingClientRect();
+        return src.startsWith('blob:') && r.width > 300 && r.height > 200;
+      });
+      document.querySelectorAll('[data-sg-native-wp]').forEach((el) => {
+        if (!nativeImgs.includes(el)) el.removeAttribute('data-sg-native-wp');
+      });
+      nativeImgs.forEach((img) => img.setAttribute('data-sg-native-wp', '1'));
+      return nativeImgs[0]?.src || '';
+    }
+
+    function syncSakuraGlass() {
+      const themeKind = P.sakuraGlass ? detectGlassTheme() : null;
+      if (!themeKind) {
+        removeSakuraGlass();
+        return false;
+      }
+      const isDark = themeKind === 'kitten-dark';
+      const nativeBlobUrl = !P.bg.active ? markSakuraStructure() : '';
+      const useFullBackdrop = Boolean(!P.bg.active && nativeBlobUrl);
+
+      if (useFullBackdrop) {
+        let bd = document.getElementById(SG_BACKDROP_ID);
+        if (!bd) {
+          bd = document.createElement('div');
+          bd.id = SG_BACKDROP_ID;
+          document.body.prepend(bd);
+        }
+        let veil = document.getElementById(SG_VEIL_ID);
+        if (!veil) {
+          veil = document.createElement('div');
+          veil.id = SG_VEIL_ID;
+          bd.after(veil);
+        }
+        const urlCss = 'url("' + nativeBlobUrl + '")';
+        if (bd.style.backgroundImage !== urlCss) bd.style.backgroundImage = urlCss;
+      } else {
+        document.getElementById(SG_BACKDROP_ID)?.remove();
+        document.getElementById(SG_VEIL_ID)?.remove();
+      }
+
+      const palette = isDark
+        ? {
+            accent: '#e7b77d',
+            accentGlow: 'rgba(231, 183, 125, 0.28)',
+            haloGlow: 'rgba(148, 188, 230, 0.14)',
+            glassCard: 'rgba(22, 19, 27, 0.51)',
+            glassComposer: 'rgba(20, 17, 25, 0.58)',
+            glassSidebarBg: 'linear-gradient(175deg, rgba(36, 28, 26, 0.35) 0%, rgba(20, 18, 26, 0.29) 55%, rgba(18, 19, 28, 0.35) 100%)',
+            glassCode: 'rgba(18, 16, 23, 0.59)',
+            chipBg: 'rgba(255, 244, 232, 0.09)',
+            chipBorder: 'rgba(255, 235, 215, 0.12)',
+            hairline: 'rgba(244, 228, 212, 0.13)',
+            topHighlight: 'rgba(255, 242, 224, 0.09)',
+            hoverRow: 'rgba(231, 183, 125, 0.12)',
+            activeRow: 'rgba(231, 183, 125, 0.17)',
+            thumbColor: 'rgba(232, 214, 196, 0.29)',
+            thumbHover: 'rgba(231, 183, 125, 0.53)',
+            proseShadow: '0 1px 11px rgba(9, 7, 13, 0.79), 0 0 2.5px rgba(9, 7, 13, 0.62)',
+            backdropOpacity: '0.92',
+            backdropFilter: 'brightness(1.12) contrast(1.02) saturate(1.04)',
+            veilBg: 'linear-gradient(180deg, rgba(16, 13, 20, 0.13) 0%, rgba(16, 13, 20, 0.05) 62%, rgba(16, 13, 20, 0.095) 100%)',
+          }
+        : {
+            accent: '#b8561a',
+            accentGlow: 'rgba(184, 86, 26, 0.20)',
+            haloGlow: 'rgba(235, 150, 172, 0.20)',
+            glassCard: 'rgba(255, 252, 251, 0.64)',
+            glassComposer: 'rgba(255, 253, 252, 0.72)',
+            glassSidebarBg: 'linear-gradient(175deg, rgba(255, 248, 246, 0.42) 0%, rgba(252, 245, 243, 0.34) 55%, rgba(244, 247, 252, 0.40) 100%)',
+            glassCode: 'rgba(252, 248, 246, 0.68)',
+            chipBg: 'rgba(120, 74, 82, 0.065)',
+            chipBorder: 'rgba(120, 74, 82, 0.11)',
+            hairline: 'rgba(130, 88, 92, 0.14)',
+            topHighlight: 'rgba(255, 255, 255, 0.88)',
+            hoverRow: 'rgba(184, 86, 26, 0.08)',
+            activeRow: 'rgba(184, 86, 26, 0.12)',
+            thumbColor: 'rgba(160, 110, 115, 0.30)',
+            thumbHover: 'rgba(184, 86, 26, 0.48)',
+            proseShadow: '0 0 8px rgba(255, 252, 250, 0.88), 0 0 2px rgba(255, 252, 250, 0.72)',
+            backdropOpacity: '0.56',
+            backdropFilter: 'brightness(1.04) contrast(1.02) saturate(1.06)',
+            veilBg: 'linear-gradient(180deg, rgba(252, 248, 246, 0.34) 0%, rgba(252, 248, 246, 0.22) 60%, rgba(252, 248, 246, 0.28) 100%)',
+          };
+      const {
+        accent, accentGlow, haloGlow,
+        glassCard, glassComposer, glassSidebarBg, glassCode,
+        chipBg, chipBorder, hairline, topHighlight,
+        hoverRow, activeRow, thumbColor, thumbHover, proseShadow,
+        backdropOpacity, backdropFilter, veilBg,
+      } = palette;
+      const sakuraGlow = haloGlow;
+
+      let sgStyle = document.getElementById(SG_STYLE_ID);
+      if (!sgStyle) {
+        sgStyle = document.createElement('style');
+        sgStyle.id = SG_STYLE_ID;
+        document.head.appendChild(sgStyle);
+      }
+      const backdropCss = useFullBackdrop
+        ? \`
+        body {
+          background-color: transparent !important;
+          position: relative !important;
+          isolation: isolate !important;
+        }
+        #\${SG_BACKDROP_ID} {
+          position: fixed;
+          inset: 0;
+          z-index: -2;
+          pointer-events: none;
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          opacity: \${backdropOpacity};
+          filter: \${backdropFilter};
+        }
+        #\${SG_VEIL_ID} {
+          position: fixed;
+          inset: 0;
+          z-index: -1;
+          pointer-events: none;
+          background: \${veilBg};
+        }
+        .agy-shell,
+        .agy-inset-shell,
+        .browser-hole-opaque,
+        .browser-hole-opaque > div,
+        [data-sg-pane="main"],
+        [data-testid="conversation-view"] {
+          background-color: transparent !important;
+          box-shadow: none !important;
+        }
+        [data-sg-native-wp="1"] {
+          opacity: 0 !important;
+        }
+      \`
+        : '';
+
+      const nextCss = \`
+        \${backdropCss}
+        /* Refined CJK + Latin reading rhythm */
+        [data-testid="conversation-view"] {
+          font-family: "Google Sans Flex", "Google Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+        }
+        [data-testid="agent-response"] p,
+        [data-testid="agent-response"] li {
+          line-height: 1.68;
+          text-shadow: \${proseShadow};
+        }
+        [data-testid="agent-response"] h1,
+        [data-testid="agent-response"] h2,
+        [data-testid="agent-response"] h3 {
+          letter-spacing: -0.015em;
+          text-shadow: \${proseShadow};
+        }
+
+        /* Seamless edge-to-edge native wallpaper chrome */
+        .agy-inset-shell [class*="bg-[var(--shell-canvas)]"] {
+          background-color: transparent !important;
+        }
+        [data-sg-fade="1"] {
+          background: transparent !important;
+          background-image: none !important;
+        }
+
+        /* Frosted sidebar rail harmonized with theme */
+        [data-sg-sidebar="root"] {
+          background: \${glassSidebarBg} !important;
+          backdrop-filter: blur(15px) saturate(1.20) !important;
+          -webkit-backdrop-filter: blur(15px) saturate(1.20) !important;
+          border-right: 1px solid \${hairline} !important;
+        }
+        [data-sg-sidebar="inner"],
+        [data-testid="conversation-list-sidebar"] .bg-sidebar {
+          background-color: transparent !important;
+          backdrop-filter: none !important;
+          box-shadow: none !important;
+        }
+
+        /* Sidebar top toolbar icons (collapse, back/forward, search) */
+        [data-sg-sidebar="root"] [data-testid="sidebar-toggle"],
+        [data-sg-sidebar="root"] [data-testid="sidebar-search-button"] {
+          border-radius: 9px !important;
+          transition: background-color 0.16s ease, color 0.16s ease !important;
+        }
+        [data-sg-sidebar="root"] [data-testid="sidebar-toggle"]:hover,
+        [data-sg-sidebar="root"] [data-testid="sidebar-search-button"]:hover {
+          background-color: \${hoverRow} !important;
+          color: \${accent} !important;
+        }
+
+        /* Top navigation items: 新建对话 / 自动化 / 插件 */
+        [data-testid="sidebar-navigation-items"] {
+          padding-bottom: 10px !important;
+          margin-bottom: 6px !important;
+          border-bottom: 1px solid \${hairline} !important;
+          gap: 3px !important;
+        }
+        [data-testid="new-conversation-button"] {
+          background-color: \${isDark ? 'rgba(231, 183, 125, 0.11)' : 'rgba(255, 252, 251, 0.78)'} !important;
+          backdrop-filter: blur(14px) saturate(1.2) !important;
+          -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+          border: 1px solid \${isDark ? 'rgba(231, 183, 125, 0.22)' : 'rgba(184, 86, 26, 0.18)'} !important;
+          box-shadow: inset 0 1px 0 \${topHighlight}, 0 2px 10px \${sakuraGlow} !important;
+          border-radius: 11px !important;
+          transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.18s ease !important;
+        }
+        [data-testid="new-conversation-button"]:hover {
+          background-color: \${isDark ? 'rgba(231, 183, 125, 0.17)' : 'rgba(255, 252, 251, 0.92)'} !important;
+          border-color: \${accentGlow} !important;
+          box-shadow: inset 0 1px 0 \${topHighlight}, 0 4px 16px \${sakuraGlow} !important;
+          transform: translateY(-0.5px);
+        }
+        [data-testid="new-conversation-button"] svg {
+          color: \${accent} !important;
+        }
+        [data-testid="new-conversation-shortcut"] {
+          opacity: 0.62 !important;
+          font-size: 11px !important;
+          letter-spacing: 0.02em !important;
+        }
+        [data-testid="automations-button"],
+        [data-testid="plugins-button"] {
+          border-radius: 10px !important;
+          border: 1px solid transparent !important;
+          transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+        }
+        [data-testid="automations-button"]:hover,
+        [data-testid="plugins-button"]:hover {
+          background-color: \${hoverRow} !important;
+          border-color: \${hairline} !important;
+        }
+        [data-testid="automations-button"] svg,
+        [data-testid="plugins-button"] svg {
+          opacity: 0.85;
+          transition: color 0.16s ease, opacity 0.16s ease !important;
+        }
+        [data-testid="automations-button"]:hover svg,
+        [data-testid="plugins-button"]:hover svg {
+          color: \${accent} !important;
+          opacity: 1;
+        }
+
+        /* Section headers: 项目 / 对话 */
+        [data-sg-sidebar="root"] [class*="group/section-header"] {
+          font-size: 11px !important;
+          font-weight: 600 !important;
+          letter-spacing: 0.06em !important;
+          text-transform: uppercase !important;
+          opacity: 0.72 !important;
+          margin-top: 8px !important;
+          padding-bottom: 4px !important;
+        }
+
+        /* Project folder rows: benchmark / gemini / another */
+        [data-testid="conversation-list-sidebar"] .bg-sidebar button {
+          background-color: transparent !important;
+          backdrop-filter: none !important;
+          box-shadow: none !important;
+          border-radius: 9px !important;
+          transition: background-color 0.16s ease, color 0.16s ease !important;
+        }
+        [data-testid="conversation-list-sidebar"] .bg-sidebar button:hover {
+          background-color: \${hoverRow} !important;
+        }
+        [data-testid="conversation-list-sidebar"] .bg-sidebar button svg {
+          color: \${accent} !important;
+          opacity: 0.82 !important;
+        }
+
+        /* Conversation rows */
+        [data-testid="conversation-row-sidebar"] {
+          border-radius: 10px !important;
+          border: 1px solid transparent !important;
+          font-variant-numeric: tabular-nums !important;
+          transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease !important;
+        }
+        [data-testid="conversation-row-sidebar"]:hover {
+          background-color: \${hoverRow} !important;
+        }
+        [data-testid="conversation-row-sidebar"][aria-current="page"],
+        [data-testid="conversation-row-sidebar"][data-active="true"],
+        [data-testid="conversation-row-sidebar"][data-selected="true"] {
+          background-color: \${activeRow} !important;
+          border-color: \${hairline} !important;
+          box-shadow: inset 3px 0 0 \${accent} !important;
+        }
+
+        /* Bottom footer dock: 设置 */
+        [data-sg-sidebar="root"] > div:last-child {
+          margin-top: 6px !important;
+          padding-top: 8px !important;
+          border-top: 1px solid \${hairline} !important;
+        }
+        [data-sg-sidebar="root"] > div:last-child button,
+        [data-sg-sidebar="root"] > div:last-child a {
+          border-radius: 10px !important;
+          border: 1px solid transparent !important;
+          transition: background-color 0.16s ease, border-color 0.16s ease !important;
+        }
+        [data-sg-sidebar="root"] > div:last-child button:hover,
+        [data-sg-sidebar="root"] > div:last-child a:hover {
+          background-color: \${hoverRow} !important;
+          border-color: \${hairline} !important;
+        }
+        [data-sg-sidebar="root"] > div:last-child button:hover svg,
+        [data-sg-sidebar="root"] > div:last-child a:hover svg {
+          color: \${accent} !important;
+        }
+
+        /* Signature floating glass composer with warm amber/sakura focus halo */
+        .surface-composer {
+          background: transparent !important;
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+        }
+        .surface-composer-card {
+          background-color: \${glassComposer} !important;
+          backdrop-filter: blur(22px) saturate(1.28) !important;
+          -webkit-backdrop-filter: blur(22px) saturate(1.28) !important;
+          border: 1px solid \${hairline} !important;
+          border-radius: 20px !important;
+          box-shadow:
+            inset 0 1px 0 \${topHighlight},
+            0 8px 30px rgba(0, 0, 0, \${isDark ? '0.32' : '0.07'}),
+            0 2px 12px \${sakuraGlow} !important;
+          transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease !important;
+        }
+        .surface-composer-card:focus-within {
+          border-color: \${accentGlow} !important;
+          box-shadow:
+            inset 0 1px 0 \${topHighlight},
+            0 0 0 2px \${accentGlow},
+            0 12px 34px \${sakuraGlow} !important;
+        }
+
+        /* Frosted porcelain / dusk-plum user bubbles */
+        .agy-user-bubble-frame {
+          background: transparent !important;
+          padding: 0 !important;
+        }
+        [data-testid="user-message-bubble"] {
+          background-color: \${glassCard} !important;
+          backdrop-filter: blur(16px) saturate(1.2) !important;
+          -webkit-backdrop-filter: blur(16px) saturate(1.2) !important;
+          border: 1px solid \${hairline} !important;
+          border-radius: 16px !important;
+          box-shadow: inset 0 1px 0 \${topHighlight}, 0 4px 16px rgba(0, 0, 0, \${isDark ? '0.20' : '0.04'}) !important;
+        }
+
+        /* Frosted code blocks & sakura-tinted inline code chips */
+        [data-testid="conversation-view"] pre {
+          background-color: \${glassCode} !important;
+          backdrop-filter: blur(14px) saturate(1.15) !important;
+          -webkit-backdrop-filter: blur(14px) saturate(1.15) !important;
+          border: 1px solid \${hairline} !important;
+          border-radius: 12px !important;
+          box-shadow: inset 0 1px 0 \${topHighlight} !important;
+        }
+        [data-testid="conversation-view"] code:not(pre code) {
+          background-color: \${chipBg} !important;
+          border: 1px solid \${chipBorder} !important;
+          border-radius: 6px !important;
+          padding: 0.08em 0.36em !important;
+        }
+
+        /* Slim sakura-tinted scrollbar */
+        ::-webkit-scrollbar {
+          width: 7px;
+          height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: \${thumbColor};
+          border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: \${thumbHover};
+        }
+        [data-testid="overlay-scrollbar-thumb"] {
+          background-color: \${thumbColor} !important;
+          border-radius: 999px !important;
+        }
+      \`;
+      if (sgStyle.textContent !== nextCss) sgStyle.textContent = nextCss;
+      markSakuraStructure();
+      return true;
+    }
+
+    window.__AGY_SAKURA_GLASS_SYNC__ = syncSakuraGlass;
+    const sakuraOn = syncSakuraGlass();
+
+    if (!window.__AGY_SAKURA_GLASS_OBS__) {
+      let sgTimer = null;
+      const sgObs = new MutationObserver(() => {
+        if (sgTimer) return;
+        sgTimer = setTimeout(() => {
+          sgTimer = null;
+          try { window.__AGY_SAKURA_GLASS_SYNC__?.(); } catch {}
+        }, 200);
+      });
+      sgObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      window.__AGY_SAKURA_GLASS_OBS__ = sgObs;
+    }
+
     // =================== 2. Custom Background ===================
     const BG_STYLE_ID = 'agy-lite-bg-style';
     const BG_LAYER_ID = 'agy-lite-bg-layer';
@@ -599,7 +1078,7 @@ function buildInjectExpr(turnData) {
 
     if (!B.active) {
       removeBg();
-      return { summary: P.summary.enabled, bg: false };
+      return { summary: P.summary.enabled, sakuraGlass: sakuraOn, bg: false };
     }
 
     let bgStyle = document.getElementById(BG_STYLE_ID);

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B3552"/>
+      <stop offset="52%" stop-color="#9E7389"/>
+      <stop offset="100%" stop-color="#F2C8CE"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE7A8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#E8924A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="64" y1="38" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDFC"/>
+      <stop offset="100%" stop-color="#F2E4E0"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#sky)"/>
+  <!-- Soft sakura halo -->
+  <circle cx="98" cy="28" r="22" fill="#FFD9E2" fill-opacity="0.32"/>
+  <circle cx="28" cy="24" r="16" fill="#FFD9E2" fill-opacity="0.28"/>
+  <!-- Calico cat ears on train roof -->
+  <path d="M36 44L41 26L56 38Z" fill="#2B2527"/>
+  <path d="M92 44L87 26L72 38Z" fill="#E8924A"/>
+  <path d="M40 42L43 31L52 39Z" fill="#F2B6C4" fill-opacity="0.7"/>
+  <path d="M88 42L85 31L76 39Z" fill="#FDE2C8" fill-opacity="0.75"/>
+  <!-- Tama train body -->
+  <rect x="30" y="38" width="68" height="58" rx="14" fill="url(#body)" stroke="#D9C5C2" stroke-width="2"/>
+  <!-- Center ear cap -->
+  <path d="M51 38C55 31 73 31 77 38Z" fill="#2B2527"/>
+  <circle cx="64" cy="35" r="3.5" fill="#E8924A"/>
+  <!-- Windows -->
+  <rect x="39" y="50" width="21" height="20" rx="5" fill="#3B3544"/>
+  <rect x="68" y="50" width="21" height="20" rx="5" fill="#3B3544"/>
+  <rect x="42" y="53" width="6" height="12" rx="2" fill="#FFF" fill-opacity="0.18"/>
+  <rect x="71" y="53" width="6" height="12" rx="2" fill="#FFF" fill-opacity="0.18"/>
+  <!-- Warm glowing headlights -->
+  <circle cx="44" cy="83" r="10" fill="url(#lamp)"/>
+  <circle cx="84" cy="83" r="10" fill="url(#lamp)"/>
+  <circle cx="44" cy="83" r="4.5" fill="#FFE8A3" stroke="#E8924A" stroke-width="1.5"/>
+  <circle cx="84" cy="83" r="4.5" fill="#FFE8A3" stroke="#E8924A" stroke-width="1.5"/>
+  <!-- Cute cat whiskers -->
+  <path d="M24 73L36 75M23 79L36 79M104 73L92 75M105 79L92 79" stroke="#5A4548" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Front badge -->
+  <circle cx="64" cy="81" r="6" fill="#E8924A"/>
+  <circle cx="64" cy="81" r="3" fill="#FFFDFC"/>
+  <!-- Floating sakura petals -->
+  <path d="M24 44C20 40 20 33 26 35C28 29 34 32 31 38C29 42 26 44 24 44Z" fill="#FFD1DC" fill-opacity="0.92"/>
+  <path d="M104 54C100 50 101 44 106 46C109 41 114 44 111 49C109 53 106 54 104 54Z" fill="#FFE0E8" fill-opacity="0.9"/>
+  <circle cx="98" cy="100" r="3.2" fill="#FFD1DC" fill-opacity="0.8"/>
+  <circle cx="30" cy="102" r="2.6" fill="#FDE2C8" fill-opacity="0.85"/>
+  <!-- Rail bar -->
+  <path d="M18 104H110" stroke="#F4D5A6" stroke-width="3" stroke-linecap="round" stroke-opacity="0.75"/>
+</svg>

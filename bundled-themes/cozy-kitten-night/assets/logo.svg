@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221E28"/>
+      <stop offset="55%" stop-color="#19161D"/>
+      <stop offset="100%" stop-color="#121015"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="18%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#F5CA8D" stop-opacity="0.58"/>
+      <stop offset="60%" stop-color="#C98A4A" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#19161D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="winSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A6B9C"/>
+      <stop offset="70%" stop-color="#7B7FA8"/>
+      <stop offset="100%" stop-color="#C8939E"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="64" y1="44" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D5AD"/>
+      <stop offset="100%" stop-color="#D4A67A"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#room)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#lampGlow)"/>
+  <!-- Twilight window -->
+  <rect x="76" y="20" width="28" height="32" rx="5" fill="url(#winSky)" fill-opacity="0.88" stroke="#363242" stroke-width="2"/>
+  <path d="M90 20V52M76 36H104" stroke="#26232F" stroke-width="2"/>
+  <circle cx="84" cy="27" r="1.4" fill="#FFF4D6"/>
+  <circle cx="96" cy="29" r="1.1" fill="#FFF4D6" fill-opacity="0.85"/>
+  <!-- Cozy blanket curve -->
+  <path d="M6 88C28 74 96 76 122 90V94C122 109.464 109.464 122 94 122H34C18.536 122 6 109.464 6 94V88Z" fill="#2A2630"/>
+  <!-- Kitten ears -->
+  <path d="M36 58L41 40L56 50Z" fill="#E6BE8E"/>
+  <path d="M84 58L79 40L64 50Z" fill="#E6BE8E"/>
+  <path d="M40 55L43 45L51 51Z" fill="#D9988E" fill-opacity="0.65"/>
+  <path d="M80 55L77 45L69 51Z" fill="#D9988E" fill-opacity="0.65"/>
+  <!-- Kitten head -->
+  <ellipse cx="60" cy="68" rx="27" ry="22" fill="url(#fur)"/>
+  <!-- Big glossy dark eyes -->
+  <circle cx="49" cy="69" r="5" fill="#18141A"/>
+  <circle cx="71" cy="69" r="5" fill="#18141A"/>
+  <circle cx="50.5" cy="67.5" r="1.6" fill="#FFF9EE"/>
+  <circle cx="72.5" cy="67.5" r="1.6" fill="#FFF9EE"/>
+  <!-- Little nose & blush -->
+  <ellipse cx="60" cy="75" rx="2.6" ry="1.8" fill="#D48482"/>
+  <circle cx="42" cy="75" r="3.4" fill="#E5988A" fill-opacity="0.28"/>
+  <circle cx="78" cy="75" r="3.4" fill="#E5988A" fill-opacity="0.28"/>
+  <!-- Tiny plush teddy bear -->
+  <circle cx="50" cy="87" r="4.5" fill="#9A9292"/>
+  <circle cx="70" cy="87" r="4.5" fill="#9A9292"/>
+  <ellipse cx="60" cy="95" rx="13" ry="11" fill="#ABA3A2"/>
+  <!-- Sleepy teddy face -->
+  <path d="M53.5 94C54.8 95.5 56.5 95.5 57.5 94M62.5 94C63.8 95.5 65.5 95.5 66.5 94" stroke="#363032" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="60" cy="97.5" rx="2" ry="1.4" fill="#4A4143"/>
+  <!-- Kitten paws hugging teddy -->
+  <ellipse cx="46" cy="95" rx="6.5" ry="4.5" transform="rotate(18 46 95)" fill="#F0CCA2"/>
+  <ellipse cx="74" cy="95" rx="6.5" ry="4.5" transform="rotate(-18 74 95)" fill="#F0CCA2"/>
+  <!-- Floating warm spark -->
+  <circle cx="28" cy="40" r="2.2" fill="#FFE6B0" fill-opacity="0.75"/>
+  <circle cx="106" cy="68" r="1.8" fill="#BFD7F5" fill-opacity="0.65"/>
+</svg>

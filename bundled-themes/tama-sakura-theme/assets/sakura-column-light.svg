@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Whisper-light sunlit reading mist so the Tama train & blossoms stay crisp -->
+    <linearGradient id="columnMist" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FAF6F4" stop-opacity="0"/>
+      <stop offset="10%" stop-color="#FCF8F6" stop-opacity="0.10"/>
+      <stop offset="50%" stop-color="#FDFAF8" stop-opacity="0.16"/>
+      <stop offset="90%" stop-color="#FCF8F6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FAF6F4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="12%" cy="10%" r="52%">
+      <stop offset="0%" stop-color="#FFDDE4" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#FFF0DE" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FAF6F4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skyWash" cx="88%" cy="14%" r="48%">
+      <stop offset="0%" stop-color="#CFE4F7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FAF6F4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbPink" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="38%" stop-color="#F6BAC9" stop-opacity="0.50"/>
+      <stop offset="100%" stop-color="#F6BAC9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF5" stop-opacity="0.92"/>
+      <stop offset="36%" stop-color="#F7CFA0" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#F7CFA0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbSky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.86"/>
+      <stop offset="40%" stop-color="#BDD8F2" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#BDD8F2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="breezeRay" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFEAF0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <path id="petalLg" d="M0,-14 C7,-14 12,-7 10,2 C9,9 4,14 0,16 C-4,14 -9,9 -10,2 C-12,-7 -7,-14 0,-14 Z M-2.5,-14 L0,-9 L2.5,-14"/>
+    <path id="petalMd" d="M0,-11 C5.5,-11 9.5,-5.5 8,1.5 C7,7 3,11 0,13 C-3,11 -7,7 -8,1.5 C-9.5,-5.5 -5.5,-11 0,-11 Z M-2,-11 L0,-7 L2,-11"/>
+    <path id="blossomSpark" d="M0,-8 C1,-2 2,-1 8,0 C2,1 1,2 0,8 C-1,2 -2,1 -8,0 C-2,-1 -1,-2 0,-8 Z"/>
+  </defs>
+  <style>
+    @keyframes driftA {
+      0%   { transform: translate(-45px, -85px) rotate(-12deg); opacity: 0; }
+      9%   { opacity: 0.90; }
+      48%  { transform: translate(85px, 480px) rotate(130deg); opacity: 0.85; }
+      88%  { opacity: 0.78; }
+      100% { transform: translate(210px, 1120px) rotate(280deg); opacity: 0; }
+    }
+    @keyframes driftB {
+      0%   { transform: translate(35px, -95px) rotate(28deg); opacity: 0; }
+      11%  { opacity: 0.84; }
+      52%  { transform: translate(-70px, 510px) rotate(-115deg); opacity: 0.78; }
+      88%  { opacity: 0.72; }
+      100% { transform: translate(-185px, 1120px) rotate(-250deg); opacity: 0; }
+    }
+    @keyframes driftC {
+      0%   { transform: translate(0px, -70px) rotate(8deg); opacity: 0; }
+      12%  { opacity: 0.76; }
+      55%  { transform: translate(65px, 530px) rotate(155deg); opacity: 0.70; }
+      88%  { opacity: 0.65; }
+      100% { transform: translate(130px, 1100px) rotate(260deg); opacity: 0; }
+    }
+    @keyframes orbFloat {
+      0%   { transform: translate(0px, 28px) scale(0.88); opacity: 0; }
+      20%  { opacity: 0.86; }
+      55%  { transform: translate(20px, -88px) scale(1.1); opacity: 0.76; }
+      85%  { opacity: 0.62; }
+      100% { transform: translate(-12px, -210px) scale(0.88); opacity: 0; }
+    }
+    @keyframes sunPulse {
+      0%, 100% { opacity: 0.72; }
+      50%      { opacity: 1; }
+    }
+    @keyframes glint {
+      0%, 100% { opacity: 0.25; transform: scale(0.65); }
+      50%      { opacity: 0.92; transform: scale(1.15); }
+    }
+    @keyframes breezeSweep {
+      0%, 62%  { transform: translate(-280px, 0px) rotate(-14deg); opacity: 0; }
+      74%      { opacity: 0.82; }
+      92%      { transform: translate(320px, 140px) rotate(-14deg); opacity: 0; }
+      100%     { opacity: 0; }
+    }
+    .pa { animation: driftA 16s linear infinite; }
+    .pb { animation: driftB 20s linear infinite; }
+    .pc { animation: driftC 24s linear infinite; }
+    .ob { animation: orbFloat 15s ease-in-out infinite; }
+    .sun { animation: sunPulse 9s ease-in-out infinite; }
+    .gl { transform-box: fill-box; transform-origin: center; animation: glint 4.6s ease-in-out infinite; }
+    .bz { animation: breezeSweep 16s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .pa, .pb, .pc, .ob, .sun, .gl, .bz { animation: none; }
+    }
+  </style>
+
+  <!-- Minimal mist + sunlit blossom & spring sky gradients -->
+  <rect width="1200" height="1000" fill="url(#columnMist)"/>
+  <rect class="sun" width="1200" height="1000" fill="url(#sunGlow)"/>
+  <rect width="1200" height="1000" fill="url(#skyWash)"/>
+
+  <!-- Gentle sunlit breeze shimmer across upper margin -->
+  <rect class="bz" x="280" y="65" width="640" height="22" rx="11" fill="url(#breezeRay)"/>
+
+  <!-- Delicate sunlit sparkles on blossoms -->
+  <g class="gl" style="animation-delay:-0.6s"><use href="#blossomSpark" x="112" y="108" fill="#FFFFFF"/></g>
+  <g class="gl" style="animation-delay:-2.1s; animation-duration:5.2s"><use href="#blossomSpark" x="1065" y="128" fill="#FFF7E6" transform="scale(0.85)"/></g>
+  <g class="gl" style="animation-delay:-3.4s; animation-duration:4.2s"><use href="#blossomSpark" x="980" y="68" fill="#FFFFFF" transform="scale(0.72)"/></g>
+  <g class="gl" style="animation-delay:-1.5s; animation-duration:5.6s"><use href="#blossomSpark" x="208" y="62" fill="#FFF4F7" transform="scale(0.7)"/></g>
+
+  <!-- Luminous spring sunlit & blossom bokeh orbs along margins -->
+  <circle class="ob" cx="82" cy="320" r="18" fill="url(#orbPink)" style="animation-delay:-1s"/>
+  <circle class="ob" cx="152" cy="590" r="13" fill="url(#orbSun)" style="animation-delay:-6s; animation-duration:17s"/>
+  <circle class="ob" cx="62" cy="760" r="21" fill="url(#orbPink)" style="animation-delay:-11s; animation-duration:19s"/>
+  <circle class="ob" cx="195" cy="840" r="12" fill="url(#orbSun)" style="animation-delay:-3s; animation-duration:14s"/>
+  <circle class="ob" cx="1118" cy="330" r="19" fill="url(#orbSky)" style="animation-delay:-2s; animation-duration:16s"/>
+  <circle class="ob" cx="1050" cy="540" r="13" fill="url(#orbPink)" style="animation-delay:-8s; animation-duration:18s"/>
+  <circle class="ob" cx="1138" cy="740" r="20" fill="url(#orbSun)" style="animation-delay:-12s; animation-duration:15s"/>
+  <circle class="ob" cx="1008" cy="820" r="14" fill="url(#orbSky)" style="animation-delay:-5s; animation-duration:17s"/>
+
+  <!-- 14 clearly visible drifting sakura petals (margin-biased so center text stays calm) -->
+  <g class="pa" style="animation-delay:-1s"><use href="#petalLg" x="78" y="0" fill="#F2AEBF" stroke="#E598AC" stroke-width="0.6"/></g>
+  <g class="pb" style="animation-delay:-4s"><use href="#petalMd" x="155" y="0" fill="#F8CBD6"/></g>
+  <g class="pc" style="animation-delay:-8s"><use href="#petalMd" x="48" y="0" fill="#F6C1AE"/></g>
+  <g class="pa" style="animation-delay:-12s"><use href="#petalMd" x="210" y="0" fill="#F5BAC9"/></g>
+  <g class="pb" style="animation-delay:-15s"><use href="#petalLg" x="115" y="0" fill="#FBD6DF" stroke="#ECADBE" stroke-width="0.5"/></g>
+  <g class="pc" style="animation-delay:-19s"><use href="#petalMd" x="258" y="0" fill="#F7C7D4"/></g>
+  <g class="pa" style="animation-delay:-6s"><use href="#petalMd" x="32" y="0" fill="#FFE2EA"/></g>
+
+  <g class="pb" style="animation-delay:-2s"><use href="#petalLg" x="1088" y="0" fill="#F2AEBF" stroke="#E598AC" stroke-width="0.6"/></g>
+  <g class="pa" style="animation-delay:-7s"><use href="#petalMd" x="1018" y="0" fill="#F9D1DB"/></g>
+  <g class="pc" style="animation-delay:-11s"><use href="#petalLg" x="1142" y="0" fill="#F5C0AC" stroke="#E6A891" stroke-width="0.5"/></g>
+  <g class="pb" style="animation-delay:-14s"><use href="#petalMd" x="962" y="0" fill="#F4B7C7"/></g>
+  <g class="pa" style="animation-delay:-17s"><use href="#petalMd" x="1055" y="0" fill="#FFE1E9"/></g>
+  <g class="pc" style="animation-delay:-21s"><use href="#petalMd" x="1165" y="0" fill="#F8C9D5"/></g>
+  <g class="pb" style="animation-delay:-9s"><use href="#petalMd" x="935" y="0" fill="#FBD6DF"/></g>
+</svg>

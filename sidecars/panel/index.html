@@ -162,6 +162,19 @@
 
   <div class="card">
     <div class="section-head">
+      <span>主题玻璃精修</span>
+      <label class="toggle">
+        <input id="sakuraGlassEnabled" type="checkbox" checked />
+        <span>启用</span>
+      </label>
+    </div>
+    <div class="hint">
+      仅在使用官方 <b>Tama Sakura</b>（浅色）或 <b>Cozy Kitten</b>（深色）主题时自动启用：为输入框、气泡、侧栏、代码块与滚动条加上毛玻璃质感与暖色柔光聚焦环，并移除底部渐变横条与右上角底色块。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
       <span>自定义背景画面</span>
       <label class="toggle">
         <input id="bgEnabled" type="checkbox" />
@@ -250,6 +263,7 @@
     function applyState(data) {
       const c = data.config;
       $('turnSummaryEnabled').checked = Boolean(c.turnSummaryEnabled);
+      $('sakuraGlassEnabled').checked = c.sakuraGlassEnabled !== false;
       $('bgEnabled').checked = Boolean(c.bgEnabled);
       $('opacity').value = Math.round(c.opacity * 100);
       $('opacityVal').textContent = Math.round(c.opacity * 100) + '%';
@@ -289,6 +303,7 @@
     function collectPatch() {
       return {
         turnSummaryEnabled: $('turnSummaryEnabled').checked,
+        sakuraGlassEnabled: $('sakuraGlassEnabled').checked,
         bgEnabled: $('bgEnabled').checked,
         opacity: Number($('opacity').value) / 100,
         surfaceOpacity: Number($('surfaceOpacity').value) / 100,
@@ -381,7 +396,7 @@
       applyState(data);
     };
 
-    ['turnSummaryEnabled', 'bgEnabled', 'opacity', 'surfaceOpacity', 'blur', 'scope', 'fit', 'position'].forEach((id) => {
+    ['turnSummaryEnabled', 'sakuraGlassEnabled', 'bgEnabled', 'opacity', 'surfaceOpacity', 'blur', 'scope', 'fit', 'position'].forEach((id) => {
       $(id).addEventListener('input', scheduleSave);
       $(id).addEventListener('change', scheduleSave);
     });

@@ -1,0 +1,62 @@
+{
+  "id": "tama-sakura-light",
+  "label": "Tama Sakura",
+  "mode": "light",
+  "seeds": {
+    "background": "#FAF6F4",
+    "foreground": "#282124",
+    "primary": "#B8561A",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#8F4057",
+    "sidebar": "#F5EEECDC",
+    "card": "#FFFFFFCE",
+    "homeGlow": "#F5BECA78",
+    "border": "#4A363A1C",
+    "cardBorder": "#9E6E6F28",
+    "link": "#27618D",
+    "success": "#316845",
+    "warning": "#925E00",
+    "error": "#B5302E",
+    "sidebarStrong": "#EEE5E0",
+    "cardStrong": "#FFFFFFF2",
+    "borderStrong": "#4A363A36",
+    "cardBorderStrong": "#8C5D5E45"
+  },
+  "syntax": {
+    "comment": "#786469",
+    "punctuation": "#655358",
+    "property": "#9F4714",
+    "deleted": "#B5302E",
+    "inserted": "#2A663F",
+    "tag": "#963A53",
+    "constant": "#83458F",
+    "number": "#9C5008",
+    "string": "#2B643F",
+    "attrName": "#875705",
+    "builtin": "#27618D",
+    "operator": "#6A5259",
+    "variable": "#282124",
+    "attrValue": "#2B643F",
+    "keyword": "#9B3654",
+    "function": "#215884",
+    "className": "#875503",
+    "regex": "#8F4720"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/tama-sakura.jpg",
+      "rendering": "auto",
+      "opacity": 0.98
+    },
+    "chat": {
+      "src": "assets/tama-sakura.jpg",
+      "rendering": "auto",
+      "opacity": 0.88
+    },
+    "chatColumn": {
+      "src": "assets/sakura-column-light.svg",
+      "rendering": "auto",
+      "opacity": 0.94
+    }
+  }
+}
