@@ -642,9 +642,13 @@ function buildInjectExpr(turnData) {
         el.setAttribute('data-sg-pane', 'main');
       });
 
-      // Reuse Antigravity's native theme wallpaper blob AND animated chatColumn SVG for full-window coverage.
+      // Reuse ONLY Antigravity's native theme wallpaper blob AND animated chatColumn SVG
+      // inside the .-z-10.pointer-events-none backdrop layer (never match file/image previews!).
+      const isNativeWallpaperNode = (img) =>
+        img.id !== SG_ANIM_ID && Boolean(img.closest('.-z-10.pointer-events-none'));
+
       const nativeImgs = [...document.querySelectorAll('img')].filter((img) => {
-        if (img.id === SG_ANIM_ID) return false;
+        if (!isNativeWallpaperNode(img)) return false;
         const src = img.getAttribute('src') || '';
         const r = img.getBoundingClientRect();
         return src.startsWith('blob:') && r.width > 300 && r.height > 200;
@@ -655,7 +659,7 @@ function buildInjectExpr(turnData) {
       nativeImgs.forEach((img) => img.setAttribute('data-sg-native-wp', '1'));
 
       const nativeColImgs = [...document.querySelectorAll('img')].filter((img) => {
-        if (img.id === SG_ANIM_ID) return false;
+        if (!isNativeWallpaperNode(img)) return false;
         const src = img.getAttribute('src') || '';
         const r = img.getBoundingClientRect();
         return src.startsWith('data:image/svg+xml') && r.width > 200 && r.height > 200;
@@ -824,8 +828,8 @@ function buildInjectExpr(turnData) {
           background-color: transparent !important;
           box-shadow: none !important;
         }
-        [data-sg-native-wp="1"],
-        [data-sg-native-col="1"] {
+        .-z-10.pointer-events-none [data-sg-native-wp="1"],
+        .-z-10.pointer-events-none [data-sg-native-col="1"] {
           opacity: 0 !important;
         }
       \`
